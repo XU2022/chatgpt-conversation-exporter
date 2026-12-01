@@ -1,0 +1,110 @@
+#cgpt-html-exporter {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  width: 44px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172026;
+}
+
+[data-cgpt-export-selected="true"] {
+  outline: 3px solid #087a62 !important;
+  outline-offset: 4px;
+}
+
+#cgpt-html-exporter:has(.cgpt-html-exporter__menu:not([hidden])) .cgpt-html-exporter__status {
+  display: none;
+}
+
+.cgpt-html-exporter__button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #0f5f4f;
+  border-radius: 8px;
+  background: #087a62;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0;
+  font-size: 22px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.cgpt-html-exporter__menu {
+  position: absolute;
+  right: 0;
+  bottom: 52px;
+  width: 230px;
+  padding: 6px;
+  border: 1px solid #d9dee3;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.cgpt-html-exporter__item {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #172026;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.cgpt-html-exporter__item:hover {
+  background: #eef5f3;
+}
+
+.cgpt-html-exporter__item small {
+  color: #68737d;
+  font-size: 11px;
+}
+
+.cgpt-html-exporter__button:hover {
+  background: #066b56;
+}
+
+.cgpt-html-exporter__button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.cgpt-html-exporter__status {
+  position: absolute;
+  right: 0;
+  bottom: 52px;
+  width: 230px;
+  margin: 0;
+  border: 1px solid #d9dee3;
+  border-radius: 8px;
+  background: #fff;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 8px 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.cgpt-html-exporter__status[data-tone="success"] {
+  border-color: #58a866;
+  color: #21622d;
+}
+
+.cgpt-html-exporter__status[data-tone="warning"] {
+  border-color: #d7a928;
+  color: #775600;
+}
+
+.cgpt-html-exporter__status[data-tone="error"] {
+  border-color: #d65b5b;
+  color: #9f2424;
+}
