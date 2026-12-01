@@ -2,7 +2,7 @@
   "use strict";
 
   const root = window.ChatGPTSingleHtmlExporter || {};
-  root.version = "0.3.1-public";
+  root.version = "0.4.0-multilingual";
 
   function pad2(value) {
     return String(value).padStart(2, "0");

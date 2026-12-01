@@ -2,6 +2,19 @@
   "use strict";
 
   const root = window.ChatGPTSingleHtmlExporter || {};
+  const t = (key, values) => root.i18n.t(key, values);
+  function refreshLanguage(ui) {
+    ui.panel.lang = root.i18n.getLanguage() === "zh" ? "zh-CN" : root.i18n.getLanguage();
+    ui.button.title = t("Export ChatGPT conversation");
+    ui.button.setAttribute("aria-label", ui.button.title);
+    ui.scope.textContent = t(ui.selected ? "Select another answer…" : "Export selected answer…");
+    ui.includeText.textContent = t("Include corresponding question (already loaded)");
+    ui.reset.textContent = t("Cancel selection / Export entire conversation");
+    ui.menu.querySelectorAll("[data-format]").forEach((item) => {
+      item.querySelector("small").textContent = t(formats.find((format) => format.id === item.dataset.format).description);
+    });
+    if (ui.statusKey) setStatus(ui, ui.statusKey, ui.status.dataset.tone, ui.statusValues);
+  }
   const formats = [
     { id: "html", label: "HTML", description: "Offline document with images and layout" },
     { id: "markdown", label: "Markdown", description: "Editable and portable text" },
@@ -23,6 +36,17 @@
     const menu = document.createElement("div");
     menu.className = "cgpt-html-exporter__menu";
     menu.hidden = true;
+    const language = document.createElement("select");
+    language.setAttribute("aria-label", "Language / 语言 / 言語");
+    language.className = "cgpt-html-exporter__language";
+    [["en", "English"], ["zh", "简体中文"], ["ja", "日本語"]].forEach(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      language.appendChild(option);
+    });
+    language.value = root.i18n.getLanguage();
+    menu.appendChild(language);
     const scope = document.createElement("button");
     scope.type = "button";
     scope.className = "cgpt-html-exporter__item";
@@ -32,7 +56,8 @@
     includeLabel.className = "cgpt-html-exporter__item";
     const includeQuestion = document.createElement("input");
     includeQuestion.type = "checkbox";
-    includeLabel.append(includeQuestion, "Include corresponding question (already loaded)");
+    const includeText = document.createElement("span");
+    includeLabel.append(includeQuestion, includeText);
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "cgpt-html-exporter__item";
@@ -53,25 +78,35 @@
     status.hidden = true;
     panel.append(button, menu, status);
     document.documentElement.appendChild(panel);
-    return { panel, button, menu, status, scope, includeQuestion, selected: null, selecting: false };
+    const ui = { panel, button, menu, status, scope, includeQuestion, includeText, reset, language, selected: null, selecting: false };
+    refreshLanguage(ui);
+    language.addEventListener("change", () => {
+      root.i18n.setLanguage(language.value);
+      refreshLanguage(ui);
+    });
+    return ui;
   }
 
   function setBusy(ui, busy) {
     ui.button.disabled = busy;
+    ui.language.disabled = busy;
+    ui.includeQuestion.disabled = busy;
     ui.menu.querySelectorAll("button").forEach((item) => { item.disabled = busy; });
     ui.button.textContent = busy ? "..." : "⇩";
   }
 
-  function setStatus(ui, message, tone) {
+  function setStatus(ui, message, tone, values) {
+    ui.statusKey = message;
+    ui.statusValues = values;
     ui.status.hidden = false;
-    ui.status.textContent = message;
+    ui.status.textContent = t(message, values);
     ui.status.dataset.tone = tone || "neutral";
   }
 
   async function handleExport(ui, format) {
     ui.menu.hidden = true;
     setBusy(ui, true);
-    setStatus(ui, `Reading conversation and preparing ${format.toUpperCase()}...`, "neutral");
+    setStatus(ui, "Reading conversation and preparing {format}...", "neutral", { format: format.toUpperCase() });
     try {
       let selectedNodes;
       if (ui.selected) {
@@ -92,14 +127,14 @@
         format,
         selectedNodes,
         onScanProgress(progress) {
-          setStatus(ui, `Scanning... ${progress.messageCount} messages, ${progress.pageMediaCount || 0} images`, "neutral");
+          setStatus(ui, "Scanning... {messages} messages, {images} images", "neutral", { messages: progress.messageCount, images: progress.pageMediaCount || 0 });
         },
         onProgress(progress) {
-          setStatus(ui, `Processing... ${progress.current}/${progress.total}`, "neutral");
+          setStatus(ui, "Processing... {current}/{total}", "neutral", progress);
         }
       });
       const stats = result.conversation.stats;
-      setStatus(ui, `Downloaded ${format.toUpperCase()}: ${stats.messageCount} messages, ${stats.imageCount} images, ${stats.failedImageCount} failed`, stats.failedImageCount ? "warning" : "success");
+      setStatus(ui, "Downloaded {format}: {messages} messages, {images} images, {failed} failed", stats.failedImageCount ? "warning" : "success", { format: format.toUpperCase(), messages: stats.messageCount, images: stats.imageCount, failed: stats.failedImageCount });
     } catch (error) {
       setStatus(ui, error.message || "Export failed.", "error");
     } finally {
@@ -120,7 +155,7 @@
         if (ui.selected) ui.selected.removeAttribute("data-cgpt-export-selected");
         ui.selected = null;
         ui.selecting = action.dataset.action === "select";
-        ui.scope.textContent = "Export selected answer…";
+        ui.scope.textContent = t("Export selected answer…");
         ui.menu.hidden = true;
         setStatus(ui, ui.selecting ? "Click an assistant answer to export. Press Escape to cancel." : "Entire-conversation export selected.", "neutral");
         return;
@@ -138,7 +173,7 @@
       ui.selected = answer;
       ui.selecting = false;
       answer.setAttribute("data-cgpt-export-selected", "true");
-      ui.scope.textContent = "Select another answer…";
+      ui.scope.textContent = t("Select another answer…");
       ui.status.hidden = true;
       ui.menu.hidden = false;
     }, true);
@@ -147,7 +182,7 @@
       ui.selecting = false;
       if (ui.selected) ui.selected.removeAttribute("data-cgpt-export-selected");
       ui.selected = null;
-      ui.scope.textContent = "Export selected answer…";
+      ui.scope.textContent = t("Export selected answer…");
       ui.menu.hidden = true;
       ui.status.hidden = true;
     });

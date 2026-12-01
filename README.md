@@ -1,6 +1,6 @@
 # ChatGPT Conversation Exporter
 
-Version **0.3.1** · Updated **2026-12-01**
+Version **0.4.0** · Updated **2026-12-01**
 
 A local Chrome extension that exports a conversation or one selected answer to HTML, Markdown, JSON, or plain text. No account setup, build step, or external service is required. This is an independent project, not affiliated with OpenAI.
 
@@ -12,6 +12,8 @@ A local Chrome extension that exports a conversation or one selected answer to H
 4. For updates, replace the extension files, click **Reload**, and refresh the ChatGPT tab.
 
 ## Export a conversation
+
+Use the language selector at the top of the export menu to switch between **English**, **简体中文**, and **日本語**. Controls, progress, and known error messages update immediately. The preference is saved locally per site; if browser storage is blocked, it lasts for the current page only. This preference does not translate conversation content, filenames, or exported document metadata.
 
 Open a conversation, click the export button at the bottom right, and choose a format. Keep the tab active while the extension scrolls through the conversation and loads images. Check the result against the original before relying on it as a backup.
 
@@ -41,7 +43,7 @@ The extension runs only on `chatgpt.com` and `chat.openai.com`. The manifest dec
 Requires Node.js for tests; the extension itself requires no dependencies or build step.
 
 ```sh
-node --test tests/core.test.js
+node --test tests/*.test.js
 node --check exporter.js
 node --check ui.js
 ```

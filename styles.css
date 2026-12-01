@@ -64,6 +64,18 @@
   background: #eef5f3;
 }
 
+.cgpt-html-exporter__language {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 6px;
+  color: #172026;
+  background: #fff;
+  border: 1px solid #d9dee3;
+  border-radius: 6px;
+  font: inherit;
+}
+
 .cgpt-html-exporter__item small {
   color: #68737d;
   font-size: 11px;
