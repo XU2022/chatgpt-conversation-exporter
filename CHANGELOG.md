@@ -1,8 +1,17 @@
 # Changelog
 
+## 0.5.0 — Multilingual — 2026-12-01
+
+- Synchronize the updated automatic and manual export modes.
+- Select multiple questions and answers, deselect by clicking again, and export in original page order.
+- Highlight the active mode and show the selection count.
+- Reject empty or partially unloaded manual selections rather than exporting unintended content.
+- Escape clears selections and returns to automatic mode.
+- Preserve multilingual controls and preferences; document titles use the Multilingual label.
+
 ## 0.4.0 — 2026-12-01
 
-- Add English, Simplified Chinese, and Japanese interface switching in the export menu.
+- Add multilingual interface switching in the export menu.
 - Translate controls, format descriptions, progress, and known export errors.
 - Save language preferences locally per site, with in-memory fallback when storage is blocked.
 - Keep exported conversation content unchanged.

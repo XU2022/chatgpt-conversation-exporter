@@ -1,4 +1,4 @@
-# Release 0.4.0
+# Release 0.5.0 — Multilingual
 
 Release date: 2026-12-01
 
@@ -8,11 +8,11 @@ The distribution ZIP includes only the manifest, runtime JavaScript files, and s
 
 ## Validation
 
-- 25 core checks and 3 localization tests pass under Node.js.
+- 25 core checks, 3 localization tests, and 2 manual-selection tests pass under Node.js.
 - All runtime JavaScript files pass syntax checks.
 - Manifest references resolve to included files.
 - Public source is checked for personal paths, internal tool branding, and common credential markers.
-- Live browser behavior of the three-language menu has not yet been verified.
+- Live browser behavior of the updated manual-selection menu has not yet been verified.
 
 ## Distribution
 

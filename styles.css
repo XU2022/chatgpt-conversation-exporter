@@ -64,6 +64,11 @@
   background: #eef5f3;
 }
 
+.cgpt-html-exporter__item[aria-pressed="true"] {
+  background: #e1f3ed;
+  box-shadow: inset 3px 0 #087a62;
+}
+
 .cgpt-html-exporter__language {
   box-sizing: border-box;
   width: 100%;

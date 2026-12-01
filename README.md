@@ -1,6 +1,6 @@
 # ChatGPT Conversation Exporter
 
-Version **0.4.0** · Updated **2026-12-01**
+Version **0.5.0 — Multilingual** · Updated **2026-12-01**
 
 A local Chrome extension that exports a conversation or one selected answer to HTML, Markdown, JSON, or plain text. No account setup, build step, or external service is required. This is an independent project, not affiliated with OpenAI.
 
@@ -17,11 +17,11 @@ Use the language selector at the top of the export menu to switch between **Engl
 
 Open a conversation, click the export button at the bottom right, and choose a format. Keep the tab active while the extension scrolls through the conversation and loads images. Check the result against the original before relying on it as a backup.
 
-## Export one answer
+## Manually export selected messages
 
-Choose **Export selected answer**, then click an assistant answer. A green outline marks the selection. Optionally enable **Include corresponding question**, then choose a format. The question must already be loaded. Press **Escape** or choose **Cancel selection / Export entire conversation** to reset.
+Choose **Manually select messages to export**, then click any questions or answers you want to include. A green outline marks each selected message. Click again to deselect. The menu displays the selection count; choose a format to export messages in their original page order. Press **Escape** or choose **Automatically export entire conversation** to clear the selection and return to automatic mode.
 
-Selected-answer export does not scan the conversation history. Its filename includes `selected-answer`.
+Manual export does not scan history. Keep selected messages loaded until export completes; missing selections cause an explicit error. Its filename retains the `selected-answer` suffix for compatibility.
 
 ## Formats and limitations
 

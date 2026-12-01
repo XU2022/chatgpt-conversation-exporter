@@ -2,6 +2,12 @@
   "use strict";
   const root = window.ChatGPTSingleHtmlExporter || {};
   const rows = [
+    ["Automatically export entire conversation", "自动导出整个对话", "会話全体を自動エクスポート"],
+    ["Manually select messages to export", "手动选择消息导出", "メッセージを手動選択してエクスポート"],
+    ["Click messages to select or deselect · {count} selected", "点击消息选择或取消 · 已选 {count} 条", "クリックして選択・解除 · {count} 件選択中"],
+    ["Select one or more messages before choosing an export format.", "请先选择一条或多条消息，再选择导出格式。", "メッセージを選択してから形式を選んでください。"],
+    ["Some selected messages are no longer on the page. Select them again before exporting.", "部分所选消息已离开页面，请重新选择后导出。", "選択したメッセージの一部がページから外れました。選び直してください。"],
+    ["Manual selection: {count} selected. Keep clicking messages, then open the menu to choose a format.", "手动选择：已选 {count} 条。可继续点击消息，再打开菜单选择格式。", "手動選択：{count} 件。続けて選択し、メニューから形式を選んでください。"],
     ["Export ChatGPT conversation", "导出 ChatGPT 对话", "ChatGPT の会話をエクスポート"],
     ["Export selected answer…", "导出指定回答…", "回答を選んでエクスポート…"],
     ["Select another answer…", "重新选择回答…", "別の回答を選択…"],

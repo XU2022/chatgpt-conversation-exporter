@@ -7,9 +7,11 @@
     ui.panel.lang = root.i18n.getLanguage() === "zh" ? "zh-CN" : root.i18n.getLanguage();
     ui.button.title = t("Export ChatGPT conversation");
     ui.button.setAttribute("aria-label", ui.button.title);
-    ui.scope.textContent = t(ui.selected ? "Select another answer…" : "Export selected answer…");
-    ui.includeText.textContent = t("Include corresponding question (already loaded)");
-    ui.reset.textContent = t("Cancel selection / Export entire conversation");
+    ui.scope.textContent = t("Manually select messages to export");
+    ui.reset.textContent = t("Automatically export entire conversation");
+    ui.scope.setAttribute("aria-pressed", String(ui.mode === "manual"));
+    ui.reset.setAttribute("aria-pressed", String(ui.mode === "auto"));
+    ui.includeText.textContent = t("Click messages to select or deselect · {count} selected", { count: ui.selected.size });
     ui.menu.querySelectorAll("[data-format]").forEach((item) => {
       item.querySelector("small").textContent = t(formats.find((format) => format.id === item.dataset.format).description);
     });
@@ -50,20 +52,18 @@
     const scope = document.createElement("button");
     scope.type = "button";
     scope.className = "cgpt-html-exporter__item";
-    scope.dataset.action = "select";
+    scope.dataset.action = "manual";
     scope.textContent = "Export selected answer…";
-    const includeLabel = document.createElement("label");
+    const includeLabel = document.createElement("div");
     includeLabel.className = "cgpt-html-exporter__item";
-    const includeQuestion = document.createElement("input");
-    includeQuestion.type = "checkbox";
     const includeText = document.createElement("span");
-    includeLabel.append(includeQuestion, includeText);
+    includeLabel.append(includeText);
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "cgpt-html-exporter__item";
-    reset.dataset.action = "reset";
+    reset.dataset.action = "auto";
     reset.textContent = "Cancel selection / Export entire conversation";
-    menu.append(scope, includeLabel, reset);
+    menu.append(reset, scope, includeLabel);
     formats.forEach((format) => {
       const item = document.createElement("button");
       item.type = "button";
@@ -78,7 +78,7 @@
     status.hidden = true;
     panel.append(button, menu, status);
     document.documentElement.appendChild(panel);
-    const ui = { panel, button, menu, status, scope, includeQuestion, includeText, reset, language, selected: null, selecting: false };
+    const ui = { panel, button, menu, status, scope, includeText, reset, language, selected: new Set(), mode: "auto", busy: false };
     refreshLanguage(ui);
     language.addEventListener("change", () => {
       root.i18n.setLanguage(language.value);
@@ -88,9 +88,9 @@
   }
 
   function setBusy(ui, busy) {
+    ui.busy = busy;
     ui.button.disabled = busy;
     ui.language.disabled = busy;
-    ui.includeQuestion.disabled = busy;
     ui.menu.querySelectorAll("button").forEach((item) => { item.disabled = busy; });
     ui.button.textContent = busy ? "..." : "⇩";
   }
@@ -109,19 +109,9 @@
     setStatus(ui, "Reading conversation and preparing {format}...", "neutral", { format: format.toUpperCase() });
     try {
       let selectedNodes;
-      if (ui.selected) {
+      if (ui.mode === "manual") {
         const nodes = root.exporter.findMessageNodes(document);
-        const index = nodes.indexOf(ui.selected);
-        if (index < 0) throw new Error("The selected answer is no longer available. Select it again.");
-        selectedNodes = [ui.selected];
-        if (ui.includeQuestion.checked) {
-          let question;
-          for (let i = index - 1; i >= 0; i -= 1) {
-            if (root.exporter.getMessageRole(nodes[i]) === "user") { question = nodes[i]; break; }
-          }
-          if (!question) throw new Error("The corresponding question is not loaded. Scroll to it and select again, or disable this option.");
-          selectedNodes.unshift(question);
-        }
+        selectedNodes = getSelectedNodes(ui.selected, nodes);
       }
       const result = await root.exporter.exportCurrentConversation({
         format,
@@ -152,37 +142,33 @@
     ui.menu.addEventListener("click", (event) => {
       const action = event.target.closest("[data-action]");
       if (action) {
-        if (ui.selected) ui.selected.removeAttribute("data-cgpt-export-selected");
-        ui.selected = null;
-        ui.selecting = action.dataset.action === "select";
-        ui.scope.textContent = t("Export selected answer…");
-        ui.menu.hidden = true;
-        setStatus(ui, ui.selecting ? "Click an assistant answer to export. Press Escape to cancel." : "Entire-conversation export selected.", "neutral");
+        changeMode(ui, action.dataset.action);
         return;
       }
       const item = event.target.closest("[data-format]");
       if (item) handleExport(ui, item.dataset.format);
     });
     document.addEventListener("click", (event) => {
-      if (!ui.selecting || ui.panel.contains(event.target)) return;
+      if (ui.mode !== "manual" || ui.busy || ui.panel.contains(event.target)) return;
       const answer = root.exporter.findMessageNodes(document).find((node) =>
-        root.exporter.getMessageRole(node) === "assistant" && node.contains(event.target));
+        node.contains(event.target));
       if (!answer) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      ui.selected = answer;
-      ui.selecting = false;
-      answer.setAttribute("data-cgpt-export-selected", "true");
-      ui.scope.textContent = t("Select another answer…");
-      ui.status.hidden = true;
-      ui.menu.hidden = false;
+      if (ui.selected.has(answer)) {
+        ui.selected.delete(answer);
+        answer.removeAttribute("data-cgpt-export-selected");
+      } else {
+        ui.selected.add(answer);
+        answer.setAttribute("data-cgpt-export-selected", "true");
+      }
+      refreshLanguage(ui);
+      ui.menu.hidden = true;
+      setStatus(ui, "Manual selection: {count} selected. Keep clicking messages, then open the menu to choose a format.", "neutral", { count: ui.selected.size });
     }, true);
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      ui.selecting = false;
-      if (ui.selected) ui.selected.removeAttribute("data-cgpt-export-selected");
-      ui.selected = null;
-      ui.scope.textContent = t("Export selected answer…");
+      if (event.key !== "Escape" || ui.busy) return;
+      changeMode(ui, "auto");
       ui.menu.hidden = true;
       ui.status.hidden = true;
     });
@@ -191,6 +177,22 @@
     });
   }
 
-  root.ui = { createUi, handleExport, init, setBusy, setStatus };
+  function getSelectedNodes(selected, nodes) {
+    if (!selected.size) throw new Error("Select one or more messages before choosing an export format.");
+    const ordered = nodes.filter((node) => selected.has(node));
+    if (ordered.length !== selected.size) throw new Error("Some selected messages are no longer on the page. Select them again before exporting.");
+    return ordered;
+  }
+
+  function changeMode(ui, mode) {
+    ui.selected.forEach((node) => node.removeAttribute("data-cgpt-export-selected"));
+    ui.selected.clear();
+    ui.mode = mode;
+    ui.statusKey = null;
+    ui.status.hidden = true;
+    refreshLanguage(ui);
+  }
+
+  root.ui = { createUi, handleExport, init, setBusy, setStatus, getSelectedNodes, changeMode };
   window.ChatGPTSingleHtmlExporter = root;
 }());
